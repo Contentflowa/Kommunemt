@@ -45,6 +45,8 @@
       <button class="filter-btn" data-lang="en">🇬🇧 English</button>
       <button class="filter-btn" data-lang="uk">🇺🇦 Українською</button>
       <button class="filter-btn" data-lang="de">🇩🇪 Deutsch</button>
+      <button class="filter-btn" data-lang="so">🇸🇴 Soomaali</button>
+      <button class="filter-btn" data-lang="ar">🇸🇦 العربية</button>
     </div>
 
     <div class="posts-grid">
@@ -119,6 +121,7 @@
           </div>
         </a>
     </div>
+    <p class="posts-empty" id="posts-empty" hidden></p>
   </main>
 
   <footer class="footer">
@@ -139,14 +142,31 @@
   </footer>
 
   <script>
+    const emptyMsg = {
+      default: 'Ingen artikler på dette sprog endnu.',
+      so: 'Weli ma jiraan maqaallo af Soomaali ah. Dhawaan ayaa la soo dhigi doonaa.',
+      ar: 'لا توجد مقالات باللغة العربية بعد. ستُنشر قريبًا.'
+    };
     document.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const lang = btn.dataset.lang;
+        let visible = 0;
         document.querySelectorAll('.post-card').forEach(card => {
-          card.style.display = (lang === 'all' || card.dataset.lang === lang) ? '' : 'none';
+          const show = (lang === 'all' || card.dataset.lang === lang);
+          card.style.display = show ? '' : 'none';
+          if (show) visible++;
         });
+        const empty = document.getElementById('posts-empty');
+        if (visible === 0) {
+          empty.textContent = emptyMsg[lang] || emptyMsg.default;
+          empty.lang = lang;
+          empty.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+          empty.hidden = false;
+        } else {
+          empty.hidden = true;
+        }
       });
     });
   </script>
