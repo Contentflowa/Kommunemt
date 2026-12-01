@@ -8,13 +8,18 @@
     en: { t: "We use Google Analytics to see which pages are visited. This sets cookies and sends data to Google (USA). It only happens if you accept.", a: "Accept", d: "Decline", p: "Privacy policy" },
     uk: { t: "Ми використовуємо Google Analytics, щоб бачити, які сторінки відвідують. Це встановлює cookie та надсилає дані до Google (США). Це відбувається лише за вашої згоди.", a: "Прийняти", d: "Відхилити", p: "Політика конфіденційності" },
     de: { t: "Wir nutzen Google Analytics, um zu sehen, welche Seiten besucht werden. Dabei werden Cookies gesetzt und Daten an Google (USA) gesendet. Das geschieht nur, wenn Sie zustimmen.", a: "Akzeptieren", d: "Ablehnen", p: "Datenschutz" },
-    tr: { t: "Hangi sayfaların ziyaret edildiğini görmek için Google Analytics kullanıyoruz. Bu, çerez bırakır ve verileri Google’a (ABD) gönderir. Yalnızca kabul ederseniz gerçekleşir.", a: "Kabul et", d: "Reddet", p: "Gizlilik" }
+    tr: { t: "Hangi sayfaların ziyaret edildiğini görmek için Google Analytics kullanıyoruz. Bu, çerez bırakır ve verileri Google’a (ABD) gönderir. Yalnızca kabul ederseniz gerçekleşir.", a: "Kabul et", d: "Reddet", p: "Gizlilik" },
+    so: { t: "Waxaan isticmaalnaa Google Analytics si aan u aragno bogagga la booqdo. Tani waxay dejisaa cookies waxayna xogta u dirtaa Google (Mareykanka). Waxay dhacdaa oo keliya haddii aad aqbasho.", a: "Aqbal", d: "Diid", p: "Siyaasadda asturnaanta" },
+    ar: { t: "نستخدم Google Analytics لمعرفة الصفحات التي تتم زيارتها. يؤدي ذلك إلى تعيين ملفات تعريف الارتباط (الكوكيز) وإرسال البيانات إلى Google (الولايات المتحدة). ولا يحدث ذلك إلا إذا وافقت.", a: "قبول", d: "رفض", p: "سياسة الخصوصية" }
   };
 
+  /* Sprog: 1) sidens eget sprog (<html lang>) – sprogvælgeren på forsiden/privatliv opdaterer det
+            2) ellers brugerens gemte valg (kn-lang), fx på danske sider 3) ellers dansk */
   function lang() {
+    var h = (document.documentElement.lang || "da").slice(0, 2).toLowerCase();
+    if (h !== "da" && T[h]) return h;
     var l = "";
-    try { l = localStorage.getItem("kn-lang") || ""; } catch (e) {}
-    if (!l) l = (document.documentElement.lang || "da").slice(0, 2).toLowerCase();
+    try { l = (localStorage.getItem("kn-lang") || "").slice(0, 2).toLowerCase(); } catch (e) {}
     return T[l] ? l : "da";
   }
   function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -48,9 +53,12 @@
 
   function show() {
     close();
-    var t = T[lang()];
+    var L = lang();
+    var t = T[L];
     var box = document.createElement("div");
     box.id = "kn-consent";
+    box.lang = L;
+    box.dir = (L === "ar") ? "rtl" : "ltr";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", "Cookies");
     box.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:560px;margin:0 auto;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:14px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.18);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,sans-serif";
@@ -77,6 +85,13 @@
   }
 
   window.knConsentOpen = show; /* til et "Cookie-indstillinger"-link i sidefoden */
+
+  /* Skifter brugeren sprog, mens banneret vises, opdateres banneret med det samme */
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      if (document.getElementById("kn-consent")) show();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
 
   function init() {
     var v = get();
